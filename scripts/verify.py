@@ -142,16 +142,67 @@ def check_opencode_connection(opencode_arg: str | None) -> str:
         )
     missing_assets = [
         str(path)
-        for path in (_common.GLOBAL_COMMAND_PATH, _common.GLOBAL_SKILL_PATH)
+        for path in (
+            _common.GLOBAL_COMMAND_PATH,
+            _common.GLOBAL_SKILL_PATH,
+            _common.GLOBAL_LEARNING_LOG_PATH,
+        )
         if not path.is_file()
     ]
     if missing_assets:
         raise CheckFailed(
-            "The installed /blender command or Blender skill is missing: "
+            "The installed /blender command, Blender skill, or learning log is missing: "
             + ", ".join(missing_assets)
-            + ". Run 'python scripts/install.py' to reinstall them."
+            + ". Run 'python scripts/install.py' to restore them."
         )
-    return f"{opencode_version}; /blender command and skill present"
+    try:
+        log = json.loads(_common.GLOBAL_LEARNING_LOG_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as ex:
+        raise CheckFailed(
+            "The learning log is not valid JSON: "
+            f"{_common.GLOBAL_LEARNING_LOG_PATH} ({ex}). Repair it or remove it and rerun "
+            "'python scripts/install.py' to reseed the template."
+        ) from ex
+    required_log_keys = (
+        "schema_version",
+        "harness",
+        "quality_checks",
+        "lessons",
+        "reference_sources",
+        "reference_studies",
+        "runs",
+    )
+    if not isinstance(log, dict) or any(key not in log for key in required_log_keys):
+        raise CheckFailed(
+            "The learning log is missing required keys "
+            f"({', '.join(required_log_keys)}). Repair it or remove it and rerun "
+            "'python scripts/install.py' to reseed the template."
+        )
+    sources = log.get("reference_sources")
+    if not isinstance(sources, list) or not sources:
+        raise CheckFailed(
+            "The learning log must contain a non-empty 'reference_sources' list with "
+            "explicit url, license_url, and allowed_use fields."
+        )
+    for index, source in enumerate(sources):
+        if not isinstance(source, dict):
+            raise CheckFailed(
+                f"Learning log reference_sources[{index}] must be an object."
+            )
+        missing_fields = [
+            field
+            for field in ("url", "license_url", "allowed_use")
+            if not isinstance(source.get(field), str) or not source.get(field, "").strip()
+        ]
+        if missing_fields:
+            source_id = source.get("id", f"index {index}")
+            raise CheckFailed(
+                f"Learning log reference source '{source_id}' is missing explicit "
+                f"{', '.join(missing_fields)}. Every source URL must state its "
+                "license URL and allowed use; repair the log or rerun the installer "
+                "with a fresh template."
+            )
+    return f"{opencode_version}; /blender command, skill, and learning log present"
 
 
 def content_text(result: object) -> str | None:
@@ -218,8 +269,8 @@ async def run_mcp_checks(host: str, port: int) -> None:
         try:
             async with stdio_client(params, errlog=errlog) as (read, write):
                 async with ClientSession(read, write) as session:
-                    step_start(3, "MCP handshake and tool catalog")
-                    init = await session.initialize()
+                    step_start(3, "MCP handshake, tool catalog, and version compatibility")
+                    await session.initialize()
                     tools_result = await session.list_tools()
                     tool_names = sorted(tool.name for tool in tools_result.tools)
                     missing = [name for name in REQUIRED_TOOLS if name not in tool_names]
@@ -227,10 +278,46 @@ async def run_mcp_checks(host: str, port: int) -> None:
                         raise CheckFailed(
                             f"Required MCP tools are missing: {', '.join(missing)}"
                         )
-                    server_name = init.serverInfo.name
-                    server_version = init.serverInfo.version
+
+                    info = await call_blender_code(session, _common.ADDON_INFO_CODE)
+                    blender_version = str(info.get("blender_version") or "")
+                    addon_version = info.get("addon_version")
+                    min_blender = info.get("addon_blender_version_min")
+                    if not isinstance(addon_version, str) or not addon_version:
+                        detail = info.get("addon_lookup_error") or info
+                        raise CheckFailed(
+                            "Could not determine the installed official Blender Lab MCP "
+                            f"add-on version: {detail}"
+                        )
+                    if not isinstance(min_blender, str) or not min_blender:
+                        raise CheckFailed(
+                            "Could not read 'blender_version_min' from the MCP add-on "
+                            f"manifest: {info!r}"
+                        )
+                    if addon_version != _common.BLENDER_MCP_VERSION:
+                        raise CheckFailed(
+                            f"Version mismatch: OpenCode uses official blender-mcp "
+                            f"{_common.BLENDER_MCP_VERSION}, but the Blender MCP add-on is "
+                            f"{addon_version}. Keep both on the same official release "
+                            "(see 'Updating' in README.md or the update runbook in AGENTS.md)."
+                        )
+                    blender_parsed = _common.parse_version(blender_version)
+                    min_parsed = _common.parse_version(min_blender)
+                    if blender_parsed is None or min_parsed is None:
+                        raise CheckFailed(
+                            "Could not parse Blender/add-on compatibility versions: "
+                            f"Blender={blender_version!r}, minimum={min_blender!r}"
+                        )
+                    if blender_parsed < min_parsed:
+                        raise CheckFailed(
+                            f"Blender {blender_version} is older than the MCP add-on "
+                            f"{addon_version} minimum ({min_blender}). Update Blender to "
+                            "the latest stable release first, then update and verify the "
+                            "MCP add-on."
+                        )
                     step_pass(
-                        f"{len(tool_names)} tools; {server_name} (MCP SDK {server_version})"
+                        f"{len(tool_names)} tools; add-on {addon_version} matches server "
+                        f"{_common.BLENDER_MCP_VERSION}; Blender {blender_version} >= {min_blender}"
                     )
 
                     step_start(4, "Non-destructive modeling test in Blender")

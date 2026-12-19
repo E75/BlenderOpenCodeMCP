@@ -34,7 +34,29 @@ def installed_version(python_exe: Path) -> str | None:
     return version or None
 
 
-def install_opencode_assets() -> tuple[Path, Path]:
+def venv_python_usable(python_exe: Path) -> bool:
+    if not python_exe.is_file():
+        return False
+    try:
+        result = _common.run_capture(
+            [
+                str(python_exe),
+                "-c",
+                "import sys; print(sys.version_info[0], sys.version_info[1])",
+            ],
+            timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    if result.returncode != 0:
+        return False
+    parts = result.stdout.strip().split()
+    if len(parts) != 2 or not all(part.isdigit() for part in parts):
+        return False
+    return (int(parts[0]), int(parts[1])) >= _common.MIN_PYTHON_VERSION
+
+
+def install_opencode_assets() -> tuple[Path, Path, Path, bool]:
     pairs = (
         (_common.COMMAND_SOURCE, _common.GLOBAL_COMMAND_PATH),
         (_common.SKILL_SOURCE, _common.GLOBAL_SKILL_PATH),
@@ -42,10 +64,26 @@ def install_opencode_assets() -> tuple[Path, Path]:
     for source, _dest in pairs:
         if not source.is_file():
             raise FileNotFoundError(f"Repository asset is missing: {source}")
+    if not _common.LEARNING_LOG_SOURCE.is_file():
+        raise FileNotFoundError(
+            f"Repository asset is missing: {_common.LEARNING_LOG_SOURCE}"
+        )
     for source, dest in pairs:
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, dest)
-    return _common.GLOBAL_COMMAND_PATH, _common.GLOBAL_SKILL_PATH
+
+    log_path = _common.GLOBAL_LEARNING_LOG_PATH
+    log_initialized = False
+    if not log_path.is_file():
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(_common.LEARNING_LOG_SOURCE, log_path)
+        log_initialized = True
+    return (
+        _common.GLOBAL_COMMAND_PATH,
+        _common.GLOBAL_SKILL_PATH,
+        log_path,
+        log_initialized,
+    )
 
 
 def main() -> int:
@@ -100,6 +138,9 @@ def main() -> int:
     try:
         _common.INSTALL_DIR.mkdir(parents=True, exist_ok=True)
         python_exe = _common.venv_python()
+        if _common.VENV_DIR.exists() and not venv_python_usable(python_exe):
+            print("  Existing environment is broken or uses unsupported Python; recreating.")
+            shutil.rmtree(_common.VENV_DIR)
         if not python_exe.is_file():
             venv.EnvBuilder(with_pip=True).create(_common.VENV_DIR)
             print(f"  Created {_common.VENV_DIR}")
@@ -184,11 +225,15 @@ def main() -> int:
     print(f"  Command: {python_exe} -m blmcp")
 
     try:
-        command_path, skill_path = install_opencode_assets()
+        command_path, skill_path, log_path, log_initialized = install_opencode_assets()
     except OSError as ex:
         return fail(f"Could not install the /blender command or skill: {ex}")
     print(f"  Installed /blender command: {command_path}")
     print(f"  Installed blender skill:    {skill_path}")
+    if log_initialized:
+        print(f"  Initialized learning log:   {log_path}")
+    else:
+        print(f"  Keeping existing learning log: {log_path}")
 
     print("[5/5] Checking OpenCode connection")
     connected, listing = _common.wait_blender_connected(opencode_exe, timeout=30)
@@ -209,6 +254,7 @@ def main() -> int:
     print(f"  Install: {_common.INSTALL_DIR}")
     print("  Next:    keep Blender open with the MCP add-on server running, then run:")
     print("           python scripts/verify.py")
+    print("  Check:   python scripts/check_versions.py")
     print("  Usage:   type /blender <request> in OpenCode, or just ask in normal language.")
     return 0
 
