@@ -27,6 +27,50 @@ GLOBAL_SKILL_PATH = OPENCODE_CONFIG_DIR / "skills" / "blender" / "SKILL.md"
 
 DEFAULT_HOST = "localhost"
 DEFAULT_PORT = 9876
+MIN_PYTHON_VERSION = (3, 10)
+
+ADDON_INFO_CODE = r"""
+import bpy
+import os
+import re
+import sys
+
+
+def _find_mcp_addon():
+    for module_name, module in sys.modules.items():
+        filepath = getattr(module, "__file__", None)
+        if not isinstance(filepath, str):
+            continue
+        normalized = filepath.replace(os.sep, "/")
+        if module_name.endswith(".mcp") and "lab_blender_org" in normalized:
+            return module_name, filepath
+    return None, None
+
+
+module_name, filepath = _find_mcp_addon()
+result = {"blender_version": bpy.app.version_string}
+if filepath:
+    result["addon_module"] = module_name
+    manifest = os.path.join(os.path.dirname(filepath), "blender_manifest.toml")
+    result["addon_manifest"] = manifest
+    try:
+        with open(manifest, encoding="utf-8") as handle:
+            text = handle.read()
+
+        def _manifest_value(key):
+            pattern = r'(?m)^\s*' + re.escape(key) + r'\s*=\s*"([^"]+)"'
+            match = re.search(pattern, text)
+            return match.group(1) if match else None
+
+        result["addon_version"] = _manifest_value("version")
+        result["addon_blender_version_min"] = _manifest_value("blender_version_min")
+    except OSError as ex:
+        result["addon_lookup_error"] = str(ex)
+else:
+    result["addon_lookup_error"] = (
+        "Could not locate the official Blender Lab MCP add-on in Blender's loaded modules"
+    )
+"""
 
 _ANSI_RE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 _VERSION_RE = re.compile(r"v?(\d+)\.(\d+)(?:\.(\d+))?")

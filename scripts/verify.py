@@ -218,8 +218,8 @@ async def run_mcp_checks(host: str, port: int) -> None:
         try:
             async with stdio_client(params, errlog=errlog) as (read, write):
                 async with ClientSession(read, write) as session:
-                    step_start(3, "MCP handshake and tool catalog")
-                    init = await session.initialize()
+                    step_start(3, "MCP handshake, tool catalog, and version compatibility")
+                    await session.initialize()
                     tools_result = await session.list_tools()
                     tool_names = sorted(tool.name for tool in tools_result.tools)
                     missing = [name for name in REQUIRED_TOOLS if name not in tool_names]
@@ -227,10 +227,46 @@ async def run_mcp_checks(host: str, port: int) -> None:
                         raise CheckFailed(
                             f"Required MCP tools are missing: {', '.join(missing)}"
                         )
-                    server_name = init.serverInfo.name
-                    server_version = init.serverInfo.version
+
+                    info = await call_blender_code(session, _common.ADDON_INFO_CODE)
+                    blender_version = str(info.get("blender_version") or "")
+                    addon_version = info.get("addon_version")
+                    min_blender = info.get("addon_blender_version_min")
+                    if not isinstance(addon_version, str) or not addon_version:
+                        detail = info.get("addon_lookup_error") or info
+                        raise CheckFailed(
+                            "Could not determine the installed official Blender Lab MCP "
+                            f"add-on version: {detail}"
+                        )
+                    if not isinstance(min_blender, str) or not min_blender:
+                        raise CheckFailed(
+                            "Could not read 'blender_version_min' from the MCP add-on "
+                            f"manifest: {info!r}"
+                        )
+                    if addon_version != _common.BLENDER_MCP_VERSION:
+                        raise CheckFailed(
+                            f"Version mismatch: OpenCode uses official blender-mcp "
+                            f"{_common.BLENDER_MCP_VERSION}, but the Blender MCP add-on is "
+                            f"{addon_version}. Keep both on the same official release "
+                            "(see 'Updating' in README.md or the update runbook in AGENTS.md)."
+                        )
+                    blender_parsed = _common.parse_version(blender_version)
+                    min_parsed = _common.parse_version(min_blender)
+                    if blender_parsed is None or min_parsed is None:
+                        raise CheckFailed(
+                            "Could not parse Blender/add-on compatibility versions: "
+                            f"Blender={blender_version!r}, minimum={min_blender!r}"
+                        )
+                    if blender_parsed < min_parsed:
+                        raise CheckFailed(
+                            f"Blender {blender_version} is older than the MCP add-on "
+                            f"{addon_version} minimum ({min_blender}). Update Blender to "
+                            "the latest stable release first, then update and verify the "
+                            "MCP add-on."
+                        )
                     step_pass(
-                        f"{len(tool_names)} tools; {server_name} (MCP SDK {server_version})"
+                        f"{len(tool_names)} tools; add-on {addon_version} matches server "
+                        f"{_common.BLENDER_MCP_VERSION}; Blender {blender_version} >= {min_blender}"
                     )
 
                     step_start(4, "Non-destructive modeling test in Blender")

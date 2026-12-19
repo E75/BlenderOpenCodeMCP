@@ -34,6 +34,28 @@ def installed_version(python_exe: Path) -> str | None:
     return version or None
 
 
+def venv_python_usable(python_exe: Path) -> bool:
+    if not python_exe.is_file():
+        return False
+    try:
+        result = _common.run_capture(
+            [
+                str(python_exe),
+                "-c",
+                "import sys; print(sys.version_info[0], sys.version_info[1])",
+            ],
+            timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    if result.returncode != 0:
+        return False
+    parts = result.stdout.strip().split()
+    if len(parts) != 2 or not all(part.isdigit() for part in parts):
+        return False
+    return (int(parts[0]), int(parts[1])) >= _common.MIN_PYTHON_VERSION
+
+
 def install_opencode_assets() -> tuple[Path, Path]:
     pairs = (
         (_common.COMMAND_SOURCE, _common.GLOBAL_COMMAND_PATH),
@@ -100,6 +122,9 @@ def main() -> int:
     try:
         _common.INSTALL_DIR.mkdir(parents=True, exist_ok=True)
         python_exe = _common.venv_python()
+        if _common.VENV_DIR.exists() and not venv_python_usable(python_exe):
+            print("  Existing environment is broken or uses unsupported Python; recreating.")
+            shutil.rmtree(_common.VENV_DIR)
         if not python_exe.is_file():
             venv.EnvBuilder(with_pip=True).create(_common.VENV_DIR)
             print(f"  Created {_common.VENV_DIR}")
@@ -209,6 +234,7 @@ def main() -> int:
     print(f"  Install: {_common.INSTALL_DIR}")
     print("  Next:    keep Blender open with the MCP add-on server running, then run:")
     print("           python scripts/verify.py")
+    print("  Check:   python scripts/check_versions.py")
     print("  Usage:   type /blender <request> in OpenCode, or just ask in normal language.")
     return 0
 
