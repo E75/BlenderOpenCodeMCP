@@ -178,6 +178,30 @@ def check_opencode_connection(opencode_arg: str | None) -> str:
             f"({', '.join(required_log_keys)}). Repair it or remove it and rerun "
             "'python scripts/install.py' to reseed the template."
         )
+    sources = log.get("reference_sources")
+    if not isinstance(sources, list) or not sources:
+        raise CheckFailed(
+            "The learning log must contain a non-empty 'reference_sources' list with "
+            "explicit url, license_url, and allowed_use fields."
+        )
+    for index, source in enumerate(sources):
+        if not isinstance(source, dict):
+            raise CheckFailed(
+                f"Learning log reference_sources[{index}] must be an object."
+            )
+        missing_fields = [
+            field
+            for field in ("url", "license_url", "allowed_use")
+            if not isinstance(source.get(field), str) or not source.get(field, "").strip()
+        ]
+        if missing_fields:
+            source_id = source.get("id", f"index {index}")
+            raise CheckFailed(
+                f"Learning log reference source '{source_id}' is missing explicit "
+                f"{', '.join(missing_fields)}. Every source URL must state its "
+                "license URL and allowed use; repair the log or rerun the installer "
+                "with a fresh template."
+            )
     return f"{opencode_version}; /blender command, skill, and learning log present"
 
 

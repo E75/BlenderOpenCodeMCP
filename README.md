@@ -148,7 +148,7 @@ python scripts\verify.py
 `verify.py` automatically runs itself with the installed virtual environment's Python and performs five end-to-end checks:
 
 1. **Bridge reachable** — opens a TCP connection to `localhost:9876`.
-2. **OpenCode registry and `/blender` integration** — runs `opencode mcp list` and requires `blender` to be `connected`, then checks that the global `/blender` command, `blender` skill, and learning-log JSON are installed and that the learning log is valid JSON with the required keys.
+2. **OpenCode registry and `/blender` integration** — runs `opencode mcp list` and requires `blender` to be `connected`, then checks that the global `/blender` command, `blender` skill, and learning-log JSON are installed, that the learning log is valid JSON with the required keys, and that every `reference_sources` entry includes `url`, `license_url`, and `allowed_use`.
 3. **MCP handshake, tool catalog, and version compatibility** — launches the official server directly over MCP stdio, initializes the session, verifies expected tools such as `execute_blender_code`, `get_objects_summary`, `get_screenshot_of_window_as_image`, and `get_python_api_docs`, reads the live add-on manifest, requires the add-on version to match the pinned server version, and requires Blender to meet the add-on's `blender_version_min`.
 4. **Non-destructive modeling test in Blender** — calls `execute_blender_code` to create a temporary 4-vertex, 1-face mesh named `__opencode_mcp_self_test__` in the current scene, asserts that Blender sees the object and geometry, then removes both the object and mesh data-block in a `finally` block.
 5. **Scene unchanged** — compares the object count, sorted object-name hash, mesh data-block count, and `.blend` path before and after the test to prove nothing was left behind.
@@ -262,8 +262,8 @@ Reference study works like a short excursion: legally study high-quality open-so
 
 - **Allowed:** assets with explicit open-source terms that permit reuse, modification, and redistribution, such as CC0/public domain, CC-BY, CC-BY-SA, or equivalent terms including commercial use. Record source URL, author, license, terms URL, and attribution in `reference_studies` **before** importing or editing.
 - **Rejected:** missing or unverifiable license, "free for personal use", non-commercial, no-derivatives, paid, login-gated, access-blocked (HTTP 403), royalty-free marketplace, or trademark-restricted assets. Never bypass a login, paywall, or access control, and never download, import, edit, or redistribute rejected files.
-- **A root repository license is not a blanket license.** Read the asset folder's `LICENSE`, metadata, or terms, prefer CC0/CC-BY assets, and skip anything with unclear or restricted conditions. The skill's `qc-open-source-license` and `qc-per-asset-license` checks enforce this.
-- **Recorded example:** the Free3D listing "Car Base FR Layout Variant 3" (`free3d.com/3d-model/car-base-fr-layout-variant-3-8998.html`) is marked `license_status: rejected` in the seeded log: it is a paid ($2), login-gated listing, the direct page returned HTTP 403, and no explicit open-source license was found. No asset was downloaded or imported; only generic car-design ideas may be used, with original geometry built from the user's requirements.
+- **A root repository license is not a blanket license.** Read the asset folder's `LICENSE`, metadata, or terms, prefer CC0/CC-BY assets, and skip anything with unclear or restricted conditions. Every `reference_sources` entry in `learning-log.json` stores `url`, `license_url`, and `allowed_use`; `verify.py` fails if those fields are missing. The skill's `qc-open-source-license` and `qc-per-asset-license` checks enforce this.
+- **Recorded example:** the Free3D listing "Car Base FR Layout Variant 3" (`free3d.com/3d-model/car-base-fr-layout-variant-3-8998.html`) is marked `license_status: rejected` with `license_url: null` in the seeded log: it is a paid ($2), login-gated listing, the direct page returned HTTP 403, and no explicit open-source license was found. Its `allowed_use` explicitly forbids downloading, importing, editing, or redistributing files; only public metadata for generic design thinking may be used, then original geometry is built from the user's requirements.
 
 #### Curated open-source reference sources
 
@@ -285,6 +285,21 @@ These are seeded in `reference_sources` in the learning log (popularity/activity
 
 **ToxSam is the best general-purpose starting point** because its registry spans props, characters, environments, architecture, kits, and creatures; verify CC0 per asset because the registry itself is `other`/metadata-CC0, not a blanket asset license. Pair it with specialist sources: Khronos/Babylon for PBR and engine-ready references (including `ClearCoatCarPaint` for automotive clearcoat), Kenney/Polyfork for modular low-poly kits, Rocketbox for characters, Godot demos for complete scene composition, NASA for hard-surface aerospace, and the approved CC0 rally-car library for automotive studies. `elithril/blender-kiln` is strictly **read-only** technique comparison; do not install it or add it as a dependency.
 
+##### License URLs and allowed use
+
+Each source URL in `learning-log.json` is paired with an explicit `license_url` and `allowed_use`; if the terms do not clearly allow the intended use, do not use the asset.
+
+- **CC0 1.0** — <https://creativecommons.org/publicdomain/zero/1.0/>: use, modify, redistribute, including commercially, without attribution. Applies to `kayquer/rally-cars-low-poly-3d-models` (verified repo `LICENSE`), Kenney official packs (`kenney.nl/assets`, verify the pack page), `KenneyNL` starter kit models/sounds, and Khronos models whose `REUSE.toml` entry is CC0 (`ToyCar`, `ClearCoatCarPaint`). For ToxSam, only use assets explicitly marked CC0 in their per-asset JSON.
+- **CC-BY 4.0** — <https://creativecommons.org/licenses/by/4.0/>: use, modify, redistribute, including commercially, with attribution. Applies to `BabylonJS/Assets` unless a folder says otherwise, `CarConcept` (also subject to Khronos/DGG trademark terms), and Polyfork mesh files when shared/re-hosted (each model's credit line; `.mjs` and HD editions are not CC-BY).
+- **MIT** — <https://opensource.org/license/mit>: use, modify, redistribute, including commercially, with copyright/license notice. Applies to `godotengine/godot-demo-projects` code/demos, `KenneyNL` starter kit code, and `microsoft/Microsoft-Rocketbox`; for `elithril/blender-kiln` the MIT code license allows reuse, but our harness policy is stricter: **read-only comparison, do not install or add as dependency**.
+- **Per-model / per-asset terms:**
+  - Khronos per-model licenses: <https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/REUSE.toml>
+  - ToxSam registry data/license: <https://github.com/ToxSam/open-source-3D-assets/blob/main/LICENSE> and per-asset check <https://github.com/ToxSam/open-source-3D-assets/blob/main/data/projects.json> (registry license reported as `other`; verify CC0 per asset)
+  - Polyfork full terms: <https://polyfork.dev/licensing>
+  - NASA usage guidelines: <https://www.nasa.gov/nasa-brand-center/images-and-media>
+  - Kenney Starter Kit code license: <https://github.com/KenneyNL/Starter-Kit-City-Builder/blob/main/LICENSE.md> (asset models/sounds CC0 per README)
+- **Rejected / not open-source:** Free3D "Car Base FR Layout Variant 3" — paid ($2), login-gated, HTTP 403, no verified open-source license URL (`license_url: null`). Do not download, import, edit, or redistribute; use only generic design ideas and build original geometry.
+
 #### Persistent learning log and harness upgrades
 
 The template lives at `.opencode/skills/blender/learning-log.json` and is seeded to `~/.config/opencode/skills/blender/learning-log.json` only when missing. Existing logs are never overwritten by updates, so personal learnings persist. Validation step 2 checks that it exists and parses with the required keys.
@@ -293,7 +308,7 @@ The JSON stores `harness.iteration` plus:
 
 - `quality_checks` — active validation rules that every future run must apply (live debugging, structure, dimensions/geometry, materials, visual validation, Full HD max, final state, open-source license, per-asset license, and **reference-first**).
 - `lessons` — reusable insights, triggers, evidence, and confidence (for example the open-source gate, GitHub source triage, automatic reference-first behavior, and car hierarchy/pivot/triangle-budget patterns).
-- `reference_sources` — curated sources with license notes, domains, read-only/install restrictions, access caveats, and snapshot stars/activity.
+- `reference_sources` — curated sources with `url`, `license_url`, `allowed_use`, license notes, domains, read-only/install restrictions, access caveats, and snapshot stars/activity.
 - `reference_studies` — each studied, approved, read-only, or rejected reference with URL, author, license status, outcome, what was learned, and validation evidence. It records the rejected Free3D listing, the accepted CC0 rally-car library, and the read-only `elithril/blender-kiln` technique review.
 - `runs` — compact history of modeling runs and outcomes.
 
