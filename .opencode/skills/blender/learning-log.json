@@ -2,7 +2,7 @@
   "schema_version": 1,
   "harness": {
     "name": "blender-mcp-open-source-harness",
-    "iteration": 5,
+    "iteration": 6,
     "updated_at": "2026-12-19",
     "note": "Persistent harness memory. Read before every Blender task, apply active quality checks and lessons, consult reference_sources (including url, license_url, and allowed_use) before external searching, and append compact entries after validation. The installer seeds this file only when missing so accumulated learnings survive updates."
   },
@@ -66,6 +66,12 @@
       "status": "active",
       "source": "user-reference-first-requirement",
       "rule": "For any non-trivial modeling or scene edit, before blockout automatically consult reference_sources in the learning log, choose relevant source(s) for the object category, and study public README/specs/catalog/asset structure/license metadata (or an accepted open-source asset in a temporary collection). Record what was studied and how it changes the plan in reference_studies; do not ask permission merely to consult the curated list. Skip only for trivial primitives or when no source matches, and state that explicitly."
+    },
+    {
+      "id": "qc-modular-parts",
+      "status": "active",
+      "source": "user-modular-parts-requirement",
+      "rule": "Separate every functional, moving, light-emitting, damageable, or collision-relevant part into its own named mesh object with origin at its hinge/axle/mount and parent it under a model root; never join it into the main body. Vehicles: Body/chassis, each door, each window/glass panel, each lamp (head/tail/indicator with independent emissive material and optional light-source child), each wheel, bumpers, mirrors, hood, trunk/tailgate, grille, plates, interior/seats, steering wheel, exhaust, wipers as applicable. Other objects: doors, drawers, lids/caps, wheels, glass, lamps/lenses, buttons, handles, moving arms, removable panels as applicable. Optionally add hidden low-poly COL_* collision proxies. Validate separate object data, role-based names, pivots, parent hierarchy, materials/emission, openings/clearance, reset test transforms, and report modular-part results."
     }
   ],
   "lessons": [
@@ -107,6 +113,16 @@
       "trigger": "Modeling or editing a car, vehicle base, or rally/street vehicle",
       "lesson": "Study the user-approved CC0 rally-cars library before automotive work. Its reusable construction pattern separates Body, opening panels (Door_L, Door_R, Door_RL, Door_RR, Hood, Tailgate) with pivots at hinges, Headlights, Taillights, Interior, four independently pivoted wheels (Wheel_FL, Wheel_FR, Wheel_RL, Wheel_RR), and a flat Shadow object. Low-poly cars target about 2,844-4,506 triangles with 256x256 body and 128x64 wheel textures; read specs/catalog for real-world dimensions, drive layout, and body-class proportions, and adapt detail level to the user's request. The source uses meters, Y up, front toward +Z; account for Blender's coordinate conversion deliberately. Never copy real manufacturer brands, names, or sponsor liveries.",
       "evidence": "kayquer/rally-cars-low-poly-3d-models README and CC0 1.0 LICENSE reviewed on 2026-12-19: 89 fictional cars, 7 classes, 9 body types, GLB plus catalog.json, specs, previews, and textures.",
+      "confidence": "high"
+    },
+    {
+      "id": "lesson-modular-parts",
+      "status": "active",
+      "date": "2026-12-19",
+      "scope": "modeling/modularity",
+      "trigger": "Modeling vehicles or any object with doors, windows, lights, wheels, bumpers, mirrors, or other moving, damageable, light-emitting, interactive, or collision-relevant parts",
+      "lesson": "Default to modular parts instead of one merged mesh. Build a root/parent hierarchy with separate named mesh objects for every functional module: for cars include Body/chassis, separate doors with hinge pivots, hood/trunk/tailgate, separate window/glass objects, individual head/tail/indicator lamps with switchable emissive materials and optional light sources, four independently pivoted wheels (spin/steer), bumpers, left/right mirrors, grille, plates, interior/seats/steering wheel, exhaust, and wipers as applicable. For other assets separate cabinet doors/drawers, lids/caps, wheels/casters, glass, lamps/lenses, buttons, handles, moving arms, and removable panels. Place origins at real pivots/mounts, parent to the root, keep clean transforms, and optionally add hidden low-poly COL_* collision proxies for doors/wheels/body. This enables collision, entering/exiting vehicles, damage/repair, independently appearing lights, and animation. Validate separate meshes/data, names, pivots, materials/emission, openings/clearance, and reset test transforms.",
+      "evidence": "User requirement for separate door/window/light/wheel/bumper/mirror meshes for collision, entering/exiting, damage, and light appearance; reinforced by the CC0 rally-car hierarchy (Body, Door_*, Hood, Tailgate, Headlights, Taillights, Interior, four wheels, Shadow).",
       "confidence": "high"
     }
   ],
