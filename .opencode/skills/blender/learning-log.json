@@ -2,7 +2,7 @@
   "schema_version": 1,
   "harness": {
     "name": "blender-mcp-open-source-harness",
-    "iteration": 6,
+    "iteration": 7,
     "updated_at": "2026-12-19",
     "note": "Persistent harness memory. Read before every Blender task, apply active quality checks and lessons, consult reference_sources (including url, license_url, and allowed_use) before external searching, and append compact entries after validation. The installer seeds this file only when missing so accumulated learnings survive updates."
   },
@@ -72,6 +72,12 @@
       "status": "active",
       "source": "user-modular-parts-requirement",
       "rule": "Separate every functional, moving, light-emitting, damageable, or collision-relevant part into its own named mesh object with origin at its hinge/axle/mount and parent it under a model root; never join it into the main body. Vehicles: Body/chassis, each door, each window/glass panel, each lamp (head/tail/indicator with independent emissive material and optional light-source child), each wheel, bumpers, mirrors, hood, trunk/tailgate, grille, plates, interior/seats, steering wheel, exhaust, wipers as applicable. Other objects: doors, drawers, lids/caps, wheels, glass, lamps/lenses, buttons, handles, moving arms, removable panels as applicable. Optionally add hidden low-poly COL_* collision proxies. Validate separate object data, role-based names, pivots, parent hierarchy, materials/emission, openings/clearance, reset test transforms, and report modular-part results."
+    },
+    {
+      "id": "qc-improve-on-reference",
+      "status": "active",
+      "source": "golf-mk4-jay-hardy-blend",
+      "rule": "When studying any reference model, explicitly list its legacy or structural shortcomings and improve them in your own build instead of copying them: enforce a root/parent hierarchy, per-side functional meshes, real hinge/axle/mount pivots, consistent role-based names, real-world scene-unit scale, modern PBR/glass/emissive material separation with valid packed textures, optimized triangle/texture budgets, and optional COL_* collision proxies. Preserve good reference layering such as lamp optics (casing, lens, bulb, indicator) and wheel assemblies (tyre, alloy, disc, brake, nuts, logo). Never import a legacy .blend directly into the live scene; inspect it read-only/isolated, verify license, record attribution, and test the modernized result."
     }
   ],
   "lessons": [
@@ -123,6 +129,16 @@
       "trigger": "Modeling vehicles or any object with doors, windows, lights, wheels, bumpers, mirrors, or other moving, damageable, light-emitting, interactive, or collision-relevant parts",
       "lesson": "Default to modular parts instead of one merged mesh. Build a root/parent hierarchy with separate named mesh objects for every functional module: for cars include Body/chassis, separate doors with hinge pivots, hood/trunk/tailgate, separate window/glass objects, individual head/tail/indicator lamps with switchable emissive materials and optional light sources, four independently pivoted wheels (spin/steer), bumpers, left/right mirrors, grille, plates, interior/seats/steering wheel, exhaust, and wipers as applicable. For other assets separate cabinet doors/drawers, lids/caps, wheels/casters, glass, lamps/lenses, buttons, handles, moving arms, and removable panels. Place origins at real pivots/mounts, parent to the root, keep clean transforms, and optionally add hidden low-poly COL_* collision proxies for doors/wheels/body. This enables collision, entering/exiting vehicles, damage/repair, independently appearing lights, and animation. Validate separate meshes/data, names, pivots, materials/emission, openings/clearance, and reset test transforms.",
       "evidence": "User requirement for separate door/window/light/wheel/bumper/mirror meshes for collision, entering/exiting, damage, and light appearance; reinforced by the CC0 rally-car hierarchy (Body, Door_*, Hood, Tailgate, Headlights, Taillights, Interior, four wheels, Shadow).",
+      "confidence": "high"
+    },
+    {
+      "id": "lesson-golf-mk4-legacy-parts",
+      "status": "active",
+      "date": "2026-12-19",
+      "scope": "modeling/cars/reference-study",
+      "trigger": "Studying the Jay-Artist Golf Mk4 reference or converting a legacy multi-part car .blend into a modern modular model",
+      "lesson": "Good reference patterns to keep: split 71 car meshes into body/trim and wheel assemblies; name body panels (Base-chassis, Front-Bumper, Rear-Bumper, Bonnet, Rear-boot-lid, Roof, Front-wings, Rear-wings, Side-Panels, Wheel-chassis-cover, Front-Grill, Radiator-rear-trim, Boot-handle, Boot-lock, Front/Rear-Handles, Front/Rear-number-plate, Plastic-trim, Ariel, badges/logos); layer lamp optics (casing, glass, main/inner bulbs, indicator, rear lights); split glass (Windscreen, Front/Rear side windows, Rear-Window, Front-window-well); split each wheel's assembly into Tyre, Alloy, Disc, Brake, nuts, and logo (24 objects over four corners); keep Subsurf/Mirror/Solidify modifiers and isolate studio/camera/light collections. Defects to improve: the legacy Blender 2.59 clay file is flat with 71 unparented meshes, combined left/right parts (Front-Doors, Back-Doors, Front-wings, Rear-wings, Front-lights-casing/glass, Rear-Lights, side-window pairs, indicators, bulbs), origins mostly at one global point instead of hinges/axles/mounts, ~2.3x real Golf scale (roughly 9.7 x 3.85 x 3.3 units), inconsistent/typo and generic names (Front-Left-Tryre, Right-Leeft-Tyre, Rear-Handls, Ariel, Circle, Cube.*, Plane, Sphere), only two clay materials, missing/unpacked external image paths, ~115.5k base triangles / ~61.7k vertices (tyres ~15.7k each), no collision proxies/armature/actions, and old-version conversion warnings. Use it only as a read-only taxonomy/layering reference and rebuild/upgrade with a Car_Root hierarchy, per-side meshes, real pivots, consistent names, real-world meters, modern PBR/glass/emissive materials, packed textures, optimized budgets, and COL_* proxies.",
+      "evidence": "Read-only Blender 5.3.1 factory-startup inspection of Golf-Mk4-Jay-Hardy.blend plus public BlendSwap listings: 71 mesh objects + 1 curve + camera + light, 4 collections, 2 clay materials, 115,516 base triangles, 61,664 vertices, 0 parents, 0 armatures/actions, 0 packed images; model authored by Jay-Artist (Jay Hardy), BlendSwap blend/3976 CC-BY 4.0 (older 1.4 Petrol blend/3469 CC0 1.0).",
       "confidence": "high"
     }
   ],
@@ -501,6 +517,68 @@
       "validation": "Only public repository metadata/README/license were reviewed; nothing was installed or executed.",
       "license_url": "https://github.com/elithril/blender-kiln/blob/main/LICENSE",
       "allowed_use": "MIT code license, but read-only for this harness: compare public documentation/techniques only; do not install, execute, add as dependency, or copy code."
+    },
+    {
+      "id": "golf-mk4-jay-hardy-blend",
+      "date": "2026-12-19",
+      "url": "https://blendswap.com/blend/3976",
+      "alternate_source_url": "https://blendswap.com/blend/3469",
+      "source": "blendswap.com",
+      "title": "Volkswagen VW Golf MK4 - Cycles (earlier release: Volkswagen VW Golf MK4 (1.4 Petrol))",
+      "author": "Jay-Artist (Jay Hardy)",
+      "local_reference_only": true,
+      "file_format": "Legacy Blender 2.59 .blend, clay-shader variant",
+      "license": "CC-BY 4.0 for the Cycles release (blend/3976); earlier 1.4 Petrol release (blend/3469) is CC0 1.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_status": "accepted",
+      "outcome": "studied_read_only",
+      "allowed_use": "CC-BY 4.0 permits use, modification, and redistribution, including commercial, with credit to Jay-Artist (Jay Hardy), a license link, and a note of changes; if the local file is confirmed as the CC0 1.4 Petrol base release, attribution is optional. VW/Golf trademarks remain with their owner; do not imply endorsement or reuse protected logos in new models.",
+      "study_metrics": {
+        "blender_saved_version": "2.59",
+        "objects_total": 74,
+        "mesh_objects": 71,
+        "curve_objects": 1,
+        "cameras": 1,
+        "lights": 1,
+        "collections": 4,
+        "collection_breakdown": {
+          "Collection 1": 47,
+          "Collection 2": 24,
+          "Collection 11": 2,
+          "Collection 12": 1
+        },
+        "materials": 2,
+        "images": 7,
+        "packed_images": 0,
+        "base_triangles_mesh_objects": 115516,
+        "base_vertices_mesh_objects": 61664,
+        "parented_objects": 0,
+        "armatures": 0,
+        "actions": 0,
+        "collection_2_role": "four wheel assemblies split into Tyre, Alloy, Disc, Brake, nuts, and logo objects"
+      },
+      "what_learned": [
+        "Keep granular car part separation across body/trim panels and wheel assemblies: chassis, front/rear bumpers, bonnet, boot lid, roof, wings, side panels, wheel-arch/chassis cover, grille, radiator trim, handles, locks, plates, wiper, antenna, trim, badges, and glass.",
+        "Layer lamp optics as casing, glass lens, main/inner bulbs, indicators, and rear lights so lighting can be controlled independently; upgrade with per-side names, switchable emissive materials, and optional light-source children.",
+        "Split wheel assemblies into tyre, alloy, disc, brake, nuts, and logo components for repair/damage/material swaps and reuse; pair with per-corner parent empties at axle centers.",
+        "Keep studio floor, lights, and camera in separate collections, and preserve non-destructive Subsurf/Mirror/Solidify modifiers instead of baking everything into one mesh."
+      ],
+      "shortcomings_to_improve": [
+        "All 71 meshes are rootless and unparented: add a Car_Root hierarchy so the car moves as one unit while modules stay independent.",
+        "Left/right pairs are merged into single meshes (Front-Doors, Back-Doors, Front-wings, Rear-wings, Front-lights-casing/glass, Rear-Lights, side-window pairs, indicator, bulbs): split per side for doors, damage, indicators, and repair.",
+        "Most body origins sit at one global point rather than local pivots: place origins at real hinge axes, axle centers, and mounts.",
+        "Legacy scale is roughly 2.3x real Golf Mk4 metrics (~9.7 x 3.85 x 3.3 units): rebuild in real-world meters before detailing.",
+        "Inconsistent/typo and generic names (Front-Left-Tryre, Right-Leeft-Tyre, Rear-Handls, Ariel, Circle, Cube.*, Plane, Sphere) obscure roles: rename with consistent role-based conventions.",
+        "Only two clay materials and no emissive lamps; 7 image datablocks are unpacked with missing external paths: rebuild modern PBR materials, glass, emissive lamp lenses, clean UVs, and packed textures.",
+        "Heavy legacy base budget (~115.5k triangles / ~61.7k vertices; tyres ~15.7k each), no collision proxies/armature/actions: optimize to a sensible target and add optional hidden COL_* proxies where needed.",
+        "Old Blender 2.59 file raises version-conversion warnings in Blender 5.3: treat it as read-only taxonomy reference, not a drop-in asset."
+      ],
+      "applied_to": [
+        "lesson-golf-mk4-legacy-parts",
+        "qc-improve-on-reference",
+        "car-reference-workflow"
+      ],
+      "validation": "License verified from public BlendSwap listings; local file inspected read-only in an isolated Blender 5.3.1 factory-startup background process. The original .blend was never modified or saved, and the user's live Blender scene was not touched."
     }
   ],
   "runs": []
