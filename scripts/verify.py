@@ -142,16 +142,43 @@ def check_opencode_connection(opencode_arg: str | None) -> str:
         )
     missing_assets = [
         str(path)
-        for path in (_common.GLOBAL_COMMAND_PATH, _common.GLOBAL_SKILL_PATH)
+        for path in (
+            _common.GLOBAL_COMMAND_PATH,
+            _common.GLOBAL_SKILL_PATH,
+            _common.GLOBAL_LEARNING_LOG_PATH,
+        )
         if not path.is_file()
     ]
     if missing_assets:
         raise CheckFailed(
-            "The installed /blender command or Blender skill is missing: "
+            "The installed /blender command, Blender skill, or learning log is missing: "
             + ", ".join(missing_assets)
-            + ". Run 'python scripts/install.py' to reinstall them."
+            + ". Run 'python scripts/install.py' to restore them."
         )
-    return f"{opencode_version}; /blender command and skill present"
+    try:
+        log = json.loads(_common.GLOBAL_LEARNING_LOG_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as ex:
+        raise CheckFailed(
+            "The learning log is not valid JSON: "
+            f"{_common.GLOBAL_LEARNING_LOG_PATH} ({ex}). Repair it or remove it and rerun "
+            "'python scripts/install.py' to reseed the template."
+        ) from ex
+    required_log_keys = (
+        "schema_version",
+        "harness",
+        "quality_checks",
+        "lessons",
+        "reference_sources",
+        "reference_studies",
+        "runs",
+    )
+    if not isinstance(log, dict) or any(key not in log for key in required_log_keys):
+        raise CheckFailed(
+            "The learning log is missing required keys "
+            f"({', '.join(required_log_keys)}). Repair it or remove it and rerun "
+            "'python scripts/install.py' to reseed the template."
+        )
+    return f"{opencode_version}; /blender command, skill, and learning log present"
 
 
 def content_text(result: object) -> str | None:

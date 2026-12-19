@@ -1,0 +1,322 @@
+{
+  "schema_version": 1,
+  "harness": {
+    "name": "blender-mcp-open-source-harness",
+    "iteration": 4,
+    "updated_at": "2026-12-19",
+    "note": "Persistent harness memory. Read before every Blender task, apply active quality checks and lessons, consult reference_sources before external searching, and append compact entries after validation. The installer seeds this file only when missing so accumulated learnings survive updates."
+  },
+  "quality_checks": [
+    {
+      "id": "qc-live-debug",
+      "status": "active",
+      "source": "baseline",
+      "rule": "After every modeling stage, query the actual Blender state through MCP. A script returning without an exception is not proof of correctness."
+    },
+    {
+      "id": "qc-structure",
+      "status": "active",
+      "source": "baseline",
+      "rule": "Verify intended parts exist in the right collection with clear names, no unintended duplicates or leftover helpers remain, unrelated objects are unchanged, and transforms/origins are sensible."
+    },
+    {
+      "id": "qc-dimensions-geometry",
+      "status": "active",
+      "source": "baseline",
+      "rule": "Measure evaluated bounding boxes and key part dimensions against the plan and requested units. Check for unintended gaps, overlaps, clipping, floating parts, bad normals, and non-manifold or degenerate geometry where relevant."
+    },
+    {
+      "id": "qc-materials",
+      "status": "active",
+      "source": "baseline",
+      "rule": "Verify materials are assigned, visible, clearly named, and use plausible PBR values without missing textures or accidental default material."
+    },
+    {
+      "id": "qc-visual-validation",
+      "status": "active",
+      "source": "baseline",
+      "rule": "Inspect bounded validation renders from useful views, compare silhouette, proportions, placement, and materials with the request, fix visible defects, and re-render to confirm the fix."
+    },
+    {
+      "id": "qc-fhd-max",
+      "status": "active",
+      "source": "baseline",
+      "rule": "Every validation image is Full HD or smaller: at most 1920x1080 landscape or 1080x1920 portrait (longest side <= 1920 px, total <= 2,073,600 pixels). Never request, capture, open, or keep 4K/UHD or larger images."
+    },
+    {
+      "id": "qc-final-state",
+      "status": "active",
+      "source": "baseline",
+      "rule": "Remove temporary helpers and restore user context (mode, active object, selection, render settings, and file path). Save the .blend file only when the user explicitly asks."
+    },
+    {
+      "id": "qc-open-source-license",
+      "status": "active",
+      "source": "free3d-car-base-fr-layout-variant-3-8998",
+      "rule": "Before downloading, importing, editing, or redistributing any external model or asset, verify an explicit open-source license on the source page: CC0/public domain, CC-BY, CC-BY-SA, or equivalent terms allowing reuse, modification, and redistribution including commercial use. Record source URL, author, license, and attribution in reference_studies. Reject paid, login-gated, unclear, personal-use, non-commercial, no-derivatives, or unlicensed listings; never bypass access controls."
+    },
+    {
+      "id": "qc-per-asset-license",
+      "status": "active",
+      "source": "github-open-source-model-repos-review",
+      "rule": "A permissive root repository license does not replace per-asset checks. Before using any file from a reference repository, read that asset folder's LICENSE, metadata, or terms, record the exact license and attribution in reference_studies, prefer CC0/CC-BY/CC-BY-SA assets, and skip non-commercial, no-derivatives, trademark-restricted, or unclear assets."
+    },
+    {
+      "id": "qc-reference-first",
+      "status": "active",
+      "source": "user-reference-first-requirement",
+      "rule": "For any non-trivial modeling or scene edit, before blockout automatically consult reference_sources in the learning log, choose relevant source(s) for the object category, and study public README/specs/catalog/asset structure/license metadata (or an accepted open-source asset in a temporary collection). Record what was studied and how it changes the plan in reference_studies; do not ask permission merely to consult the curated list. Skip only for trivial primitives or when no source matches, and state that explicitly."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "lesson-open-source-gate",
+      "status": "active",
+      "date": "2026-12-19",
+      "scope": "references",
+      "trigger": "Any external reference URL or asset offered for study, download, import, or editing",
+      "lesson": "Triage a reference using public metadata first. A marketplace category named free, a preview image, or a paid listing is not an open-source license. If the license cannot be verified from the source, do not download or import the asset; use only high-level visual inspiration or ask for an open-source alternative, then build original geometry.",
+      "evidence": "Free3D listing Car Base FR Layout Variant 3: paid $2, login-gated, direct page returned HTTP 403, no explicit open-source license found.",
+      "confidence": "high"
+    },
+    {
+      "id": "lesson-github-reference-sources",
+      "status": "active",
+      "date": "2026-12-19",
+      "scope": "references",
+      "trigger": "User asks for reference models, inspiration, or high-quality open-source 3D assets across domains",
+      "lesson": "Start from reference_sources in this log before searching the wider web. Pick sources by domain and license, verify per-asset LICENSE/metadata/terms, study component breakdown, proportions, hierarchy, topology, UV/material strategy, and reuse patterns, then import or adapt only verified open-source assets or build original geometry. Refresh star counts, activity, and license notes when reviewing sources and append the result.",
+      "evidence": "GitHub source review on 2026-12-19 covering Khronos glTF Sample Assets, Babylon.js Assets, Kenney kits, Microsoft Rocketbox, Godot demo projects, Polyfork catalog, ToxSam Open Source 3D Assets registry, NASA 3D Resources, and read-only elithril/blender-kiln; root licenses vary from CC0/CC-BY/MIT to per-asset and public-domain-like terms.",
+      "confidence": "high"
+    },
+    {
+      "id": "lesson-reference-first",
+      "status": "active",
+      "date": "2026-12-19",
+      "scope": "workflow",
+      "trigger": "Any non-trivial object modeling or scene edit",
+      "lesson": "Reference-first is the default: before planning dimensions or blockout, automatically consult reference_sources, pick the best matching licensed source(s) for that object category, and learn from README/specs/catalog/previews or an accepted open-source asset in a temporary collection. Extract part breakdown, pivots/hierarchy, scale conventions, triangle/texture budgets, and material patterns, record a compact reference_studies note, and apply the insights to the plan. Do not ask permission just to read public metadata; skip only for trivial primitives or no matching source, with a one-line reason.",
+      "evidence": "User requirement that /blender automatically takes curated references first; reference_sources covers cars, PBR/vehicle paint, props/characters, modular kits, characters, full scenes, and hard-surface/space domains.",
+      "confidence": "high"
+    },
+    {
+      "id": "lesson-car-reference-hierarchy",
+      "status": "active",
+      "date": "2026-12-19",
+      "scope": "modeling/cars",
+      "trigger": "Modeling or editing a car, vehicle base, or rally/street vehicle",
+      "lesson": "Study the user-approved CC0 rally-cars library before automotive work. Its reusable construction pattern separates Body, opening panels (Door_L, Door_R, Door_RL, Door_RR, Hood, Tailgate) with pivots at hinges, Headlights, Taillights, Interior, four independently pivoted wheels (Wheel_FL, Wheel_FR, Wheel_RL, Wheel_RR), and a flat Shadow object. Low-poly cars target about 2,844-4,506 triangles with 256x256 body and 128x64 wheel textures; read specs/catalog for real-world dimensions, drive layout, and body-class proportions, and adapt detail level to the user's request. The source uses meters, Y up, front toward +Z; account for Blender's coordinate conversion deliberately. Never copy real manufacturer brands, names, or sponsor liveries.",
+      "evidence": "kayquer/rally-cars-low-poly-3d-models README and CC0 1.0 LICENSE reviewed on 2026-12-19: 89 fictional cars, 7 classes, 9 body types, GLB plus catalog.json, specs, previews, and textures.",
+      "confidence": "high"
+    }
+  ],
+  "reference_sources": [
+    {
+      "id": "khronos-gltf-sample-assets",
+      "name": "KhronosGroup/glTF-Sample-Assets",
+      "url": "https://github.com/KhronosGroup/glTF-Sample-Assets",
+      "repo_type": "official sample asset library",
+      "stars_at_review": 1211,
+      "last_push_at_review": "2026-12-18",
+      "license_summary": "Per model in root REUSE.toml: ToyCar and ClearCoatCarPaint are CC0-1.0; CarConcept is CC-BY-4.0 plus Khronos/DGG trademark terms. Model folders also include LICENSE.md and metadata.json; other models vary, so always check the REUSE.toml annotation for the exact model path.",
+      "license_status": "per_asset_check_required",
+      "domains": ["vehicles and car concept", "car paint and clearcoat materials", "rigs and animation references", "helmets and props", "furniture and tableware", "plants and food", "PBR material showcases", "glTF extension test assets"],
+      "use_for": ["clean PBR material and lighting study", "automotive paint and clearcoat (ClearCoatCarPaint)", "rigged/animated vehicle and character references", "part breakdown and real-world scale reference", "glTF feature and shader reference"],
+      "access_notes": "157 models in model-index.json with 30 showcase entries. Read root REUSE.toml for the exact model path plus folder LICENSE.md/metadata.json; ToyCar and ClearCoatCarPaint are CC0-1.0, CarConcept is CC-BY-4.0 with Khronos/DGG trademark terms. Prefer CC0/CC-BY where terms are acceptable; skip unclear or restricted assets and preserve attribution/license files."
+    },
+    {
+      "id": "elithril-blender-kiln",
+      "name": "elithril/blender-kiln",
+      "url": "https://github.com/elithril/blender-kiln",
+      "repo_type": "read-only technique reference (Claude Code plugin for Blender)",
+      "stars_at_review": 279,
+      "last_push_at_review": "2026-11-23",
+      "license_summary": "MIT license.",
+      "license_status": "accepted_read_only_technique_reference_do_not_install",
+      "read_only": true,
+      "do_not_install": true,
+      "domains": ["production workflow method for Blender asset creation", "sourcing and CC0 scan texturing ideas", "modeling, cleanup, optimization, validation, and export checklists", "photo-to-clean-asset and character animation workflow techniques"],
+      "use_for": ["read-only comparison of its documented workflow techniques with our skill and reference sources", "improving our validation, cleanup, optimization, and export checklist without adding dependencies", "identifying production-quality gates and QA ideas"],
+      "access_notes": "READ-ONLY REFERENCE ONLY. Do not install this plugin, add it as a dependency, run its installer, or import its code into the user's setup. Inspect README/docs/skill/plugin techniques to compare and improve our harness; keep our stack on the official Blender Lab MCP server only."
+    },
+    {
+      "id": "babylonjs-assets",
+      "name": "BabylonJS/Assets",
+      "url": "https://github.com/BabylonJS/Assets",
+      "repo_type": "official engine asset library",
+      "stars_at_review": 166,
+      "last_push_at_review": "2026-12-09",
+      "license_summary": "CC-BY-4.0 unless the asset folder specifies otherwise.",
+      "license_status": "per_asset_check_required",
+      "domains": ["meshes", "environments and skyboxes", "materials and textures", "particles", "splats", "characters and Mixamo assets"],
+      "use_for": ["broad public asset reference", "PBR environment and material setup patterns", "engine-ready assets and metadata conventions"],
+      "access_notes": "Very large repository (multi-GB). Fetch only individual needed files/folders rather than cloning everything. Read folder-level notices before use and provide CC-BY attribution."
+    },
+    {
+      "id": "kenney-starter-kits",
+      "name": "KenneyNL Starter Kits (Racing, City Builder, 3D Platformer, FPS, Basic Scene)",
+      "url": "https://github.com/orgs/KenneyNL/repositories?q=Starter-Kit",
+      "repo_type": "game-ready starter projects and modular low-poly kits",
+      "stars_at_review": 1540,
+      "last_push_at_review": "2026-08-21",
+      "license_summary": "Repository code is MIT; README files state 3D models, sprites, and sounds are CC0 licensed. Star counts vary per kit: City Builder 1540, 3D Platformer 1295, FPS 1036, Racing 489, Basic Scene 474, Match 3 220.",
+      "license_status": "accepted_cc0_assets_check_readme",
+      "domains": ["modular low-poly city buildings and roads", "racing vehicles and track tiles", "platformer characters and obstacles", "FPS weapons, enemies, and props", "game-ready scene organization"],
+      "use_for": ["clean low-poly hard-surface construction", "modular kit and palette consistency", "vehicle part segmentation such as body and wheels", "game-ready scales and reusable assets"],
+      "access_notes": "Read each kit README and per-asset license note. Racing kit is directly useful for studying car body/wheel separation and vehicle hierarchy; City Builder for modular architecture. Kits are Godot projects, but GLB assets can be studied or imported into Blender. For Kenney's original asset packs (not hosted on GitHub), see the separate kenney-official source."
+    },
+    {
+      "id": "kenney-official",
+      "name": "Kenney (kenney.nl)",
+      "url": "https://kenney.nl/assets",
+      "repo_type": "official asset site (not a GitHub repository)",
+      "license_summary": "CC0 1.0 across Kenney's asset packs; verify the license note on each pack page.",
+      "license_status": "accepted_cc0_official_site",
+      "domains": ["modular low-poly kits", "game characters", "vehicles", "city and nature pieces", "props and UI kits"],
+      "use_for": ["modular low-poly construction and clean silhouette study", "consistent palettes, scale conventions, and kit reuse", "game-ready parts and vehicle components"],
+      "access_notes": "Kenney's official packs live on kenney.nl, not in a single GitHub repository. Check each pack page for the CC0 note and download only packs needed for study or allowed assets; record source and pack name in reference_studies."
+    },
+    {
+      "id": "kayquer-rally-cars-low-poly-3d-models",
+      "name": "kayquer/rally-cars-low-poly-3d-models",
+      "url": "https://github.com/kayquer/rally-cars-low-poly-3d-models",
+      "repo_type": "user-approved low-poly car reference and training library",
+      "stars_at_review": 0,
+      "last_push_at_review": "2026-12-13",
+      "license_summary": "CC0-1.0 public domain dedication with LICENSE file; all 89 cars, names, brands, and liveries are fictional with no real manufacturer, model, or sponsor.",
+      "license_status": "accepted_cc0_user_approved_car_reference",
+      "user_approved": true,
+      "domains": ["89 fictional low-poly rally and street cars", "7 classes from rookie to off-road", "9 body types across 1974-2010 model years", "FWD, RWD, and AWD specs", "GLB models, embedded textures, PNG previews, and specs/catalog"],
+      "use_for": ["car part hierarchy and pivots", "opening doors, hood, and tailgate hinge setup", "independent wheel spin and steer pivots", "low-poly triangle and texture budgets", "body-class silhouettes, dimensions, and drive-layout proportions", "reference/training studies for original car models"],
+      "access_notes": "User explicitly approved using this repository as a car reference and learning/training source. Models are 152-230 KB GLBs with 2,844-4,506 triangles, separate Body, doors, Hood, Tailgate, lights, Interior, four wheels, and Shadow objects, plus 256x256 body and 128x64 wheel textures. Use README/catalog.json/specs/previews to study construction; when importing, respect meters/Y-up/+Z-front source conventions and Blender conversion. CC0 needs no attribution, but credit and record the source in reference_studies; never introduce real brands or sponsor IP."
+    },
+    {
+      "id": "microsoft-rocketbox",
+      "name": "microsoft/Microsoft-Rocketbox",
+      "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+      "repo_type": "rigged avatar library",
+      "stars_at_review": 665,
+      "last_push_at_review": "2022-10-02",
+      "license_summary": "MIT license.",
+      "license_status": "accepted_with_attribution_and_license_notice",
+      "domains": ["115 rigged human characters and avatars", "high-definition character textures", "low-poly rigged avatars", "crowd and VR avatar reference"],
+      "use_for": ["human proportions and face/body part breakdown", "rigging, skeleton, and weight-painting study", "clothing and texture organization", "character asset pipelines"],
+      "access_notes": "Archived in 2022 but stable and high quality. Large repository; download only needed avatars. Preserve copyright/license notice and check any per-folder notices."
+    },
+    {
+      "id": "godot-demo-projects",
+      "name": "godotengine/godot-demo-projects",
+      "url": "https://github.com/godotengine/godot-demo-projects",
+      "repo_type": "official engine demo scenes",
+      "stars_at_review": 9992,
+      "last_push_at_review": "2026-12-11",
+      "license_summary": "MIT license for the repository; some folders include third-party assets with their own notices/licenses.",
+      "license_status": "per_folder_check_required",
+      "domains": ["3D platformer and racing demo scenes", "physics and interaction tests", "lighting, environment, and rendering demos", "scene graph and gameplay structure"],
+      "use_for": ["learning complete 3D scene organization", "lighting, camera, and environment setup patterns", "seeing how models, colliders, materials, and physics are assembled", "engine-ready import conventions"],
+      "access_notes": "Excellent for studying whole-scene construction rather than a single asset. Check folder-level credits/licenses before reusing any model, texture, or sound."
+    },
+    {
+      "id": "polyfork-catalog",
+      "name": "lucas-martinic/polyfork-catalog",
+      "url": "https://github.com/lucas-martinic/polyfork-catalog",
+      "repo_type": "large low-poly model catalog and kit index",
+      "stars_at_review": 1173,
+      "last_push_at_review": "2026-12-19",
+      "license_summary": "README states free models can be used in personal and commercial projects and changed without attribution, while mesh files (GLB, FBX, USD, OBJ) are also CC-BY-4.0 requiring each model's credit line when shared or re-hosted; .mjs source and HD editions are not CC-BY. Full terms at polyfork.dev/licensing.",
+      "license_status": "accepted_with_per_asset_terms_check",
+      "domains": ["4,308 low-poly models", "41 themed modular kits", "vehicles, buildings, props, UI, environments", "three.js and GLB-ready assets"],
+      "use_for": ["modular low-poly kit design", "palette and scale consistency", "vehicle and prop blockout studies", "web and game-ready GLB structure"],
+      "access_notes": "Read the per-model page/credit line and polyfork.dev/licensing before use; do not assume .mjs or HD editions are CC-BY. Verify catalog.json entry and record attribution for mesh files."
+    },
+    {
+      "id": "toxsam-open-source-3d-assets",
+      "name": "ToxSam/open-source-3D-assets",
+      "url": "https://github.com/ToxSam/open-source-3D-assets",
+      "repo_type": "general-purpose JSON registry of 991+ GLB models (props, characters, environments)",
+      "recommended_for_general": true,
+      "stars_at_review": 183,
+      "last_push_at_review": "2026-02-23",
+      "license_summary": "Registry license is reported as other: the root LICENSE dedicates JSON metadata under data/ to CC0, while the 3D assets themselves carry per-collection/per-asset license fields in data/projects.json and data/assets/*.json. CC0 must be verified per asset before use; do not assume every model is CC0.",
+      "license_status": "per_asset_check_required_registry_other",
+      "domains": ["JSON register of 991+ GLB models", "props", "characters and creatures", "medieval props and vaporwave rooms", "Egyptian temples and neon streets", "park and environment kits", "museum and architecture interiors", "sci-fi transit and retro-futuristic sets", "decorations and seasonal kits"],
+      "use_for": ["general-purpose starting registry for props, characters, and environments", "environment kit modularity", "asset metadata and license registry structure", "CC0 Polygonal Mind collections such as MomusPark, abm, aero-system, towers, and xyz when verified as CC0"],
+      "access_notes": "Community-curated registry. Read the exact license, direct source/github_url, and model_file_url in data/projects.json and the asset JSON before downloading; verify CC0 per asset. Do not treat the registry root or its metadata CC0 dedication as a blanket license for model files."
+    },
+    {
+      "id": "nasa-3d-resources",
+      "name": "nasa/NASA-3D-Resources",
+      "url": "https://github.com/nasa/NASA-3D-Resources",
+      "repo_type": "public-domain-like aerospace and science collection",
+      "stars_at_review": 3915,
+      "last_push_at_review": "2025-06-03",
+      "license_summary": "README states assets are free and without copyright and points to NASA usage guidelines; no SPDX license file. Usage guidelines still restrict NASA logos/insignia and implied endorsement.",
+      "license_status": "conditional_public_domain_like_read_guidelines",
+      "domains": ["spacecraft and rockets", "rovers and landers", "aircraft", "telescopes and science hardware", "planets and space visualizations"],
+      "use_for": ["complex hard-surface mechanical layout reference", "authentic aerospace proportions and part separation", "science and space scene design", "high-detail greeble and panel organization"],
+      "access_notes": "Large collection. Read NASA usage guidelines and any per-folder notice; do not use NASA logos or imply endorsement. Record source URL and usage note in reference_studies."
+    }
+  ],
+  "reference_studies": [
+    {
+      "id": "free3d-car-base-fr-layout-variant-3-8998",
+      "date": "2026-12-19",
+      "url": "https://free3d.com/3d-model/car-base-fr-layout-variant-3-8998.html",
+      "source": "free3d.com",
+      "title": "Car Base FR Layout Variant 3",
+      "formats": [".3ds", ".dxf", ".x", ".dae", ".obj", ".stl", ".fbx", ".blend"],
+      "license": "Not verified / rejected: listing is paid ($2) and login-gated; direct page returned HTTP 403; no explicit open-source license found",
+      "license_status": "rejected",
+      "outcome": "not_downloaded_not_imported",
+      "what_learned": [
+        "Marketplace 'free' categories and preview pages do not imply an open-source license.",
+        "Paid, login-gated, or unclear listings fail the open-source gate and must not be downloaded, edited, or redistributed as an asset.",
+        "For car-base inspiration, do only a quick public metadata read, then build an original FR-layout car base from generic proportions and the user's requirements instead of copying the listing."
+      ],
+      "applied_to": ["qc-open-source-license", "lesson-open-source-gate"],
+      "validation": "No external asset was imported; the license gate rejected the listing and no protected files were fetched."
+    },
+    {
+      "id": "kayquer-rally-cars-low-poly-3d-models-approval",
+      "date": "2026-12-19",
+      "url": "https://github.com/kayquer/rally-cars-low-poly-3d-models",
+      "source": "github.com",
+      "title": "Rally Cars Low Poly 3D Models: 89 retro rally cars in glTF/GLB",
+      "author": "Kayque Rotondo",
+      "license": "CC0-1.0 Universal (public domain dedication)",
+      "license_file": "https://github.com/kayquer/rally-cars-low-poly-3d-models/blob/main/LICENSE",
+      "license_status": "accepted",
+      "user_approved": true,
+      "outcome": "approved_reference_not_yet_imported",
+      "what_learned": [
+        "Separate vehicle systems into Body, hinge-pivoted opening panels, lights, interior, four independently pivoted wheels, and a flat ground shadow.",
+        "For retro low-poly cars, 2,844-4,506 triangles and compact 256x256 body plus 128x64 wheel textures are sufficient when silhouettes and proportions are clean.",
+        "Use the catalog/specs to plan dimensions, drive layout, mass, power, body type, and model-year proportions before building; keep all brands and liveries fictional."
+      ],
+      "applied_to": [
+        "reference_sources:kayquer-rally-cars-low-poly-3d-models",
+        "lesson-car-reference-hierarchy",
+        "car-reference-workflow"
+      ],
+      "validation": "License and README verified; no external asset imported into the live Blender scene during this review."
+    },
+    {
+      "id": "elithril-blender-kiln-readonly-review",
+      "date": "2026-12-19",
+      "url": "https://github.com/elithril/blender-kiln",
+      "source": "github.com",
+      "title": "blender-kiln - The 3D Asset Forge",
+      "license": "MIT",
+      "license_status": "accepted_read_only_technique_reference",
+      "outcome": "read_only_not_installed_not_imported",
+      "what_learned": [
+        "Kiln documents a production method around Blender MCP: sourcing references, modelling, cleanup, CC0-scan texturing, optimization, validation, and measured export checks.",
+        "Its workflow ideas are useful for comparing and tightening our own quality gates and cleanup/optimization checklists without adopting its plugin or adding any dependency.",
+        "This repository must remain read-only for our harness: do not install the plugin, run its installer, or copy its code into the user's OpenCode setup."
+      ],
+      "applied_to": ["reference_sources:elithril-blender-kiln", "quality-gate comparison"],
+      "validation": "Only public repository metadata/README/license were reviewed; nothing was installed or executed."
+    }
+  ],
+  "runs": []
+}

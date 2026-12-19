@@ -1,6 +1,6 @@
 # Blender MCP for OpenCode
 
-One-command installer, AI runbook, live verification test, and version-compatibility/update tooling for connecting the **official Blender Lab MCP add-on** to **OpenCode CLI and OpenCode Desktop**. It also installs a global **`/blender` command** and an auto-invoked **Blender modeling skill** with live debugging, mandatory quality validation, and a Full HD screenshot cap so you can model immediately without wasting tokens.
+One-command installer, AI runbook, live verification test, and version-compatibility/update tooling for connecting the **official Blender Lab MCP add-on** to **OpenCode CLI and OpenCode Desktop**. It also installs a global **`/blender` command** and an auto-invoked **Blender modeling skill** with live debugging, mandatory quality validation, a Full HD screenshot cap, an open-source-only reference workflow, and a persistent JSON learning log so the harness improves with every excursion.
 
 - Official Blender MCP documentation: <https://www.blender.org/lab/mcp-server/>
 - Official MCP server source: <https://projects.blender.org/lab/blender_mcp> (pinned to latest official release tag `v1.0.3`)
@@ -136,7 +136,8 @@ Installer step 4 also copies the OpenCode integration assets from this repositor
 | Source in this repo | Global destination | Purpose |
 | --- | --- | --- |
 | `.opencode/commands/blender.md` | `~/.config/opencode/commands/blender.md` | Registers `/blender` in every OpenCode project. |
-| `.opencode/skills/blender/SKILL.md` | `~/.config/opencode/skills/blender/SKILL.md` | Gives agents the Blender MCP modeling workflow, live debugging, mandatory quality gate, Full HD screenshot policy, and safety rules; advertised automatically for Blender tasks. |
+| `.opencode/skills/blender/SKILL.md` | `~/.config/opencode/skills/blender/SKILL.md` | Gives agents the Blender MCP modeling workflow, learning-log loop, open-source-only reference rules, live debugging, mandatory quality gate, Full HD screenshot policy, and safety rules; advertised automatically for Blender tasks. |
+| `.opencode/skills/blender/learning-log.json` | `~/.config/opencode/skills/blender/learning-log.json` | Persistent harness memory with active quality checks, lessons, curated reference sources, reference studies, and run history. Seeded **only if missing**; an existing log is kept across updates so accumulated learnings survive. |
 
 ## Verification test
 
@@ -147,7 +148,7 @@ python scripts\verify.py
 `verify.py` automatically runs itself with the installed virtual environment's Python and performs five end-to-end checks:
 
 1. **Bridge reachable** — opens a TCP connection to `localhost:9876`.
-2. **OpenCode registry and `/blender` integration** — runs `opencode mcp list` and requires `blender` to be `connected`, then checks that the global `/blender` command and `blender` skill files are installed.
+2. **OpenCode registry and `/blender` integration** — runs `opencode mcp list` and requires `blender` to be `connected`, then checks that the global `/blender` command, `blender` skill, and learning-log JSON are installed and that the learning log is valid JSON with the required keys.
 3. **MCP handshake, tool catalog, and version compatibility** — launches the official server directly over MCP stdio, initializes the session, verifies expected tools such as `execute_blender_code`, `get_objects_summary`, `get_screenshot_of_window_as_image`, and `get_python_api_docs`, reads the live add-on manifest, requires the add-on version to match the pinned server version, and requires Blender to meet the add-on's `blender_version_min`.
 4. **Non-destructive modeling test in Blender** — calls `execute_blender_code` to create a temporary 4-vertex, 1-face mesh named `__opencode_mcp_self_test__` in the current scene, asserts that Blender sees the object and geometry, then removes both the object and mesh data-block in a `finally` block.
 5. **Scene unchanged** — compares the object count, sorted object-name hash, mesh data-block count, and `.blend` path before and after the test to prove nothing was left behind.
@@ -158,7 +159,7 @@ Expected output (counts and versions depend on your scene):
 
 ```text
 [1/5] Blender MCP bridge reachable ... PASS (localhost:9876)
-[2/5] OpenCode connected, /blender command, and skill installed ... PASS (opencode v2.6.3; /blender command and skill present)
+[2/5] OpenCode connected, /blender command, and skill installed ... PASS (opencode v2.6.3; /blender command, skill, and learning log present)
 [3/5] MCP handshake, tool catalog, and version compatibility ... PASS (26 tools; add-on 1.0.3 matches server 1.0.3; Blender 5.3.1 >= 5.1.0)
 [4/5] Non-destructive modeling test in Blender ... PASS (Blender 5.3.1; temporary mesh created and removed)
 [5/5] Scene unchanged after test ... PASS (25 objects and 24 mesh data-blocks unchanged)
@@ -252,6 +253,51 @@ change anything yet.
 - You can also skip the slash command and ask for Blender work in normal language; the auto-invoked `blender` skill provides the same workflow.
 
 Both files are read from `.opencode/` inside this repository and copied globally by `install.py`, so `/blender` works in every project, not only inside the clone. If `/blender` does not appear in the slash-command list immediately after installation, run `/reload` or check that both global files exist and rerun the installer.
+
+### Open-source reference models, curated GitHub sources, and learning log
+
+Reference study works like a short excursion: legally study high-quality open-source models, learn how they are built, apply those lessons to the current task, validate the result, and write reusable lessons back into a JSON harness memory.
+
+#### Open-source license gate
+
+- **Allowed:** assets with explicit open-source terms that permit reuse, modification, and redistribution, such as CC0/public domain, CC-BY, CC-BY-SA, or equivalent terms including commercial use. Record source URL, author, license, terms URL, and attribution in `reference_studies` **before** importing or editing.
+- **Rejected:** missing or unverifiable license, "free for personal use", non-commercial, no-derivatives, paid, login-gated, access-blocked (HTTP 403), royalty-free marketplace, or trademark-restricted assets. Never bypass a login, paywall, or access control, and never download, import, edit, or redistribute rejected files.
+- **A root repository license is not a blanket license.** Read the asset folder's `LICENSE`, metadata, or terms, prefer CC0/CC-BY assets, and skip anything with unclear or restricted conditions. The skill's `qc-open-source-license` and `qc-per-asset-license` checks enforce this.
+- **Recorded example:** the Free3D listing "Car Base FR Layout Variant 3" (`free3d.com/3d-model/car-base-fr-layout-variant-3-8998.html`) is marked `license_status: rejected` in the seeded log: it is a paid ($2), login-gated listing, the direct page returned HTTP 403, and no explicit open-source license was found. No asset was downloaded or imported; only generic car-design ideas may be used, with original geometry built from the user's requirements.
+
+#### Curated open-source reference sources
+
+These are seeded in `reference_sources` in the learning log (popularity/activity snapshot: **2026-12-19**; refresh before relying on them). Check each asset's own license and metadata before use.
+
+| Source | Snapshot | License gate | Best for |
+| --- | --- | --- | --- |
+| [`ToxSam/open-source-3D-assets`](https://github.com/ToxSam/open-source-3D-assets) | 183 stars, active; **general-purpose** | Registry license reported as `other`; root `LICENSE` dedicates JSON metadata under `data/` to CC0; CC0 must be verified per asset in `data/projects.json` and `data/assets/*.json` | General JSON register of **991+ GLB models** for props, characters, and environments (medieval props, vaporwave rooms, Egyptian temples, neon streets, park/architecture/sci-fi kits). Read the exact asset license and source URL first. |
+| [`KhronosGroup/glTF-Sample-Assets`](https://github.com/KhronosGroup/glTF-Sample-Assets) | 1,211 stars, active | Per model in root `REUSE.toml`: `ToyCar` and `ClearCoatCarPaint` are CC0-1.0; `CarConcept` is CC-BY-4.0 plus Khronos/DGG trademark terms; also check folder `LICENSE.md`/`metadata.json` | PBR materials and automotive paint/clearcoat (`ClearCoatCarPaint`), rigs and animation references, vehicles, props, furniture, plants/food, glTF showcases (30 showcase models out of 157). |
+| [`kayquer/rally-cars-low-poly-3d-models`](https://github.com/kayquer/rally-cars-low-poly-3d-models) | New repo (0 stars at review), active; **user-approved car reference** | CC0-1.0 `LICENSE`; all brands, names, and liveries are fictional | **Car modeling reference/training:** 89 low-poly rally/street cars, 7 classes, 9 body types, meters/Y-up/+Z-front, GLB plus specs, `catalog.json`, previews, textures. Study `Body`, hinge-pivoted `Door_L/R/RL/RR`/`Hood`/`Tailgate`, lights, `Interior`, independent `Wheel_FL/FR/RL/RR`, and `Shadow`; 2,844-4,506 triangles, 256x256 body and 128x64 wheel textures. |
+| [`elithril/blender-kiln`](https://github.com/elithril/blender-kiln) | 279 stars, active | MIT; **read-only technique reference — do not install**, no new dependency | Compare production workflow ideas (sourcing, modeling, cleanup, CC0-scan texturing, optimization, validation, export checks) with our skill and reference workflow. Inspect README/docs only; never install/run its plugin or copy its code into the setup. |
+| [Kenney (kenney.nl)](https://kenney.nl/assets) | Official asset site, not GitHub; its own repo snapshot | CC0 1.0 asset packs; verify the license note on each pack page | **Modular low-poly kits** for game-ready vehicles, characters, city/nature pieces, props, and UI; clean silhouettes and consistent palettes. |
+| [`KenneyNL` Starter Kits](https://github.com/orgs/KenneyNL/repositories?q=Starter-Kit) | City Builder 1,540, 3D Platformer 1,295, FPS 1,036, Racing 489, Basic Scene 474 stars | MIT code; READMEs state 3D models/sprites/sounds are CC0 | Game-ready Godot starter kits with CC0 modular low-poly assets: racing vehicles and track tiles, city buildings/roads, FPS weapons/enemies, platformer pieces. Great for scales, palettes, vehicle part separation, and modular consistency. |
+| [`BabylonJS/Assets`](https://github.com/BabylonJS/Assets) | 166 stars, active | CC-BY-4.0 unless the asset folder says otherwise; multi-GB repository | Broad meshes, environments, skyboxes, materials, textures, particles, splats, and Mixamo assets. Fetch only the files you need and preserve attribution. |
+| [`microsoft/Microsoft-Rocketbox`](https://github.com/microsoft/Microsoft-Rocketbox) | 665 stars; archived 2022 | MIT | 115 high-quality rigged human avatars: body proportions, clothing/texture layout, skeleton and weight-painting study. Large repo; fetch only needed avatars. |
+| [`godotengine/godot-demo-projects`](https://github.com/godotengine/godot-demo-projects) | 9,992 stars, active | MIT root; some folders include third-party notices | Official complete 3D demo scenes: scene graph, camera/lighting/environment setup, physics, racing/platformer compositions, engine-ready import conventions. Check folder notices before reusing assets. |
+| [`lucas-martinic/polyfork-catalog`](https://github.com/lucas-martinic/polyfork-catalog) | 1,173 stars, active | Mesh files (GLB/FBX/USD/OBJ) are CC-BY-4.0 with each model's credit line; free-model terms also apply; `.mjs` sources and HD editions are **not** CC-BY; read `polyfork.dev/licensing` | 4,308 low-poly models and 41 themed kits: palette/scale consistency, modular kit design, vehicles, buildings, props, UI, environments. |
+| [`nasa/NASA-3D-Resources`](https://github.com/nasa/NASA-3D-Resources) | 3,915 stars, active | README says free and without copyright, with NASA usage guidelines; no SPDX file. Logos/insignia and implied endorsement are restricted. | Spacecraft, rovers, aircraft, telescopes, planets, and science hardware: complex hard-surface layout, authentic aerospace proportions, panel/greeble organization. |
+
+**ToxSam is the best general-purpose starting point** because its registry spans props, characters, environments, architecture, kits, and creatures; verify CC0 per asset because the registry itself is `other`/metadata-CC0, not a blanket asset license. Pair it with specialist sources: Khronos/Babylon for PBR and engine-ready references (including `ClearCoatCarPaint` for automotive clearcoat), Kenney/Polyfork for modular low-poly kits, Rocketbox for characters, Godot demos for complete scene composition, NASA for hard-surface aerospace, and the approved CC0 rally-car library for automotive studies. `elithril/blender-kiln` is strictly **read-only** technique comparison; do not install it or add it as a dependency.
+
+#### Persistent learning log and harness upgrades
+
+The template lives at `.opencode/skills/blender/learning-log.json` and is seeded to `~/.config/opencode/skills/blender/learning-log.json` only when missing. Existing logs are never overwritten by updates, so personal learnings persist. Validation step 2 checks that it exists and parses with the required keys.
+
+The JSON stores `harness.iteration` plus:
+
+- `quality_checks` — active validation rules that every future run must apply (live debugging, structure, dimensions/geometry, materials, visual validation, Full HD max, final state, open-source license, per-asset license, and **reference-first**).
+- `lessons` — reusable insights, triggers, evidence, and confidence (for example the open-source gate, GitHub source triage, automatic reference-first behavior, and car hierarchy/pivot/triangle-budget patterns).
+- `reference_sources` — curated sources with license notes, domains, read-only/install restrictions, access caveats, and snapshot stars/activity.
+- `reference_studies` — each studied, approved, read-only, or rejected reference with URL, author, license status, outcome, what was learned, and validation evidence. It records the rejected Free3D listing, the accepted CC0 rally-car library, and the read-only `elithril/blender-kiln` technique review.
+- `runs` — compact history of modeling runs and outcomes.
+
+On every `/blender` task the skill reads this log, applies active checks and relevant lessons, and **automatically performs the reference-first step**: before planning a non-trivial object it consults `reference_sources`, studies the best matching licensed reference or its structure/spec metadata, records what it learned, and applies those insights to the build. Trivial primitives or a no-match search are skipped with a brief note. After a modeling run or reference excursion the skill records what happened, adds any new lesson or missing check, and increments `harness.iteration`, so the harness gets stricter and more capable over time. Broadly reusable lessons are promoted into this repository's `SKILL.md` and template `learning-log.json`.
 
 ## Custom host or port
 
@@ -400,15 +446,16 @@ BlenderOpenCodeMCP/
 │   │   └── blender.md     # /blender slash command with quality-gate enforcement (copied globally)
 │   └── skills/
 │       └── blender/
-│           └── SKILL.md   # Auto-invoked modeling skill: live debug, quality gate, Full HD screenshot cap
-├── AGENTS.md              # Install, update, and verification runbooks for AI agents and OpenCode
+│           ├── SKILL.md         # Auto-invoked modeling skill: learning loop, open-source gate, live debug, quality gate, Full HD cap
+│           └── learning-log.json # Persistent harness memory: checks, lessons, curated sources, studies, runs
+├── AGENTS.md              # Install, update, reference-learning, and verification runbooks for AI agents and OpenCode
 ├── README.md              # This guide
 ├── .gitignore
 └── scripts/
     ├── _common.py         # Pinned version, compatibility info, OpenCode detection, shared helpers
     ├── check_versions.py  # Reports local versions, compatibility, and latest official MCP tag
-    ├── install.py         # Installs server, /blender command, and skill; registers globally
-    └── verify.py          # Five-step live verification incl. version match and Blender modeling test
+    ├── install.py         # Installs server, /blender command, skill, and seeds learning log; registers globally
+    └── verify.py          # Five-step live verification incl. version match, learning-log check, and Blender modeling test
 ```
 
 ## Security

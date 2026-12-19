@@ -22,8 +22,10 @@ VENV_DIR = INSTALL_DIR / ".venv"
 
 COMMAND_SOURCE = REPO_ROOT / ".opencode" / "commands" / "blender.md"
 SKILL_SOURCE = REPO_ROOT / ".opencode" / "skills" / "blender" / "SKILL.md"
+LEARNING_LOG_SOURCE = REPO_ROOT / ".opencode" / "skills" / "blender" / "learning-log.json"
 GLOBAL_COMMAND_PATH = OPENCODE_CONFIG_DIR / "commands" / "blender.md"
 GLOBAL_SKILL_PATH = OPENCODE_CONFIG_DIR / "skills" / "blender" / "SKILL.md"
+GLOBAL_LEARNING_LOG_PATH = OPENCODE_CONFIG_DIR / "skills" / "blender" / "learning-log.json"
 
 DEFAULT_HOST = "localhost"
 DEFAULT_PORT = 9876

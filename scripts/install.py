@@ -56,7 +56,7 @@ def venv_python_usable(python_exe: Path) -> bool:
     return (int(parts[0]), int(parts[1])) >= _common.MIN_PYTHON_VERSION
 
 
-def install_opencode_assets() -> tuple[Path, Path]:
+def install_opencode_assets() -> tuple[Path, Path, Path, bool]:
     pairs = (
         (_common.COMMAND_SOURCE, _common.GLOBAL_COMMAND_PATH),
         (_common.SKILL_SOURCE, _common.GLOBAL_SKILL_PATH),
@@ -64,10 +64,26 @@ def install_opencode_assets() -> tuple[Path, Path]:
     for source, _dest in pairs:
         if not source.is_file():
             raise FileNotFoundError(f"Repository asset is missing: {source}")
+    if not _common.LEARNING_LOG_SOURCE.is_file():
+        raise FileNotFoundError(
+            f"Repository asset is missing: {_common.LEARNING_LOG_SOURCE}"
+        )
     for source, dest in pairs:
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, dest)
-    return _common.GLOBAL_COMMAND_PATH, _common.GLOBAL_SKILL_PATH
+
+    log_path = _common.GLOBAL_LEARNING_LOG_PATH
+    log_initialized = False
+    if not log_path.is_file():
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(_common.LEARNING_LOG_SOURCE, log_path)
+        log_initialized = True
+    return (
+        _common.GLOBAL_COMMAND_PATH,
+        _common.GLOBAL_SKILL_PATH,
+        log_path,
+        log_initialized,
+    )
 
 
 def main() -> int:
@@ -209,11 +225,15 @@ def main() -> int:
     print(f"  Command: {python_exe} -m blmcp")
 
     try:
-        command_path, skill_path = install_opencode_assets()
+        command_path, skill_path, log_path, log_initialized = install_opencode_assets()
     except OSError as ex:
         return fail(f"Could not install the /blender command or skill: {ex}")
     print(f"  Installed /blender command: {command_path}")
     print(f"  Installed blender skill:    {skill_path}")
+    if log_initialized:
+        print(f"  Initialized learning log:   {log_path}")
+    else:
+        print(f"  Keeping existing learning log: {log_path}")
 
     print("[5/5] Checking OpenCode connection")
     connected, listing = _common.wait_blender_connected(opencode_exe, timeout=30)
